@@ -18,8 +18,11 @@ jobs:
         with:
           dotnet-version: '9.0.x'
 
-      - name: Install MAUI iOS workload
-        run: dotnet workload install maui-ios
+      - name: Pin .NET 9 SDK and install iOS workload
+        run: |
+          dotnet new globaljson --sdk-version 9.0.100 --roll-forward latestFeature --force
+          dotnet --version
+          dotnet workload install maui-ios
 
       - name: Publish unsigned iOS app
         run: dotnet publish OpenUtauMobile/OpenUtauMobile.csproj -p:TargetFrameworks=net9.0-ios -f net9.0-ios -c Release -r ios-arm64 -p:ArchiveOnBuild=true -p:EnableCodeSigning=false -p:CheckEolWorkloads=false -p:SkipValidateMauiImplicitPackageReferences=true
