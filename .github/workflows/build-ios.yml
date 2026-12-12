@@ -5,52 +5,51 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - dev
+      - main
+      - master
 
 jobs:
   build:
     runs-on: macos-15
 
     steps:
+      - name: Download OpenUtauMobile
+        run: |
+          git clone --depth 1 --branch dev \
+            https://github.com/vocoder712/OpenUtauMobile.git source
 
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          ref: dev
-     
       - name: Setup Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: '16.4'
 
-      - name: Setup .NET 9
+      - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '9.0.x'
 
-      - name: Install MAUI iOS
+      - name: Install MAUI
         run: dotnet workload install maui-ios
 
-      - name: Restore dependencies
-        run: dotnet restore -p:TargetFramework=net9.0-ios
+      - name: Restore
+        working-directory: source
+        run: |
+          dotnet restore OpenUtauMobile/OpenUtauMobile.csproj \
+            -p:TargetFramework=net9.0-ios
 
       - name: Build IPA
+        working-directory: source
         run: |
           dotnet publish OpenUtauMobile/OpenUtauMobile.csproj \
             -f net9.0-ios \
             -c Debug \
             -p:ArchiveOnBuild=true \
             -p:RuntimeIdentifier=ios-arm64 \
-            -p:TargetFrameworks=net9.0-ios \
-            -p:EnableCodeSigning=false
-
-      - name: Find IPA
-        run: |
-          find . -name "*.ipa" -print
+            -p:TargetFrameworks=net9.0-ios
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
           name: OpenUtauMobile-IPA
-          path: OpenUtauMobile/bin/Debug/net9.0-ios/ios-arm64/publish/*.ipa
+          path: source/OpenUtauMobile/bin/Debug/net9.0-ios/ios-arm64/publish/*.ipa
           if-no-files-found: error
