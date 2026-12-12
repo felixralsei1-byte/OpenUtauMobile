@@ -18,8 +18,10 @@ jobs:
         with:
           dotnet-version: '9.0.x'
 
-      - name: Install MAUI iOS workload
-        run: dotnet workload install maui-ios
+      - name: Install MAUI workloads
+        run: |
+          dotnet workload install maui-ios maui-android
+          dotnet workload restore OpenUtauMobile/OpenUtauMobile.csproj
 
       - name: Publish unsigned iOS app
         run: dotnet publish OpenUtauMobile/OpenUtauMobile.csproj -f net9.0-ios -c Release -r ios-arm64 -p:ArchiveOnBuild=true -p:EnableCodeSigning=false
