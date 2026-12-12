@@ -24,7 +24,7 @@ jobs:
           dotnet workload restore OpenUtauMobile/OpenUtauMobile.csproj
 
       - name: Publish unsigned iOS app
-        run: dotnet publish OpenUtauMobile/OpenUtauMobile.csproj -f net9.0-ios -c Release -r ios-arm64 -p:ArchiveOnBuild=true -p:EnableCodeSigning=false
+        run: dotnet publish OpenUtauMobile/OpenUtauMobile.csproj -f net9.0-ios -c Release -r ios-arm64 -p:ArchiveOnBuild=true -p:EnableCodeSigning=false -p:CheckEolWorkloads=false -p:SkipValidateMauiImplicitPackageReferences=true
 
       - name: Package into unsigned IPA
         run: |
